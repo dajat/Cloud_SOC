@@ -1,77 +1,94 @@
-# Building a SOC + Honeynet in Azure (Live Traffic)
-![Cloud Honeynet / SOC](https://imgur.com/1C89tdz.png)
+# Building a SOC and Honeynet in Azure (Live Traffic)
 
-## Introduction
+![Cloud honeynet and SOC overview](https://imgur.com/1C89tdz.png)
 
-In this project, I established a miniature honeynet infrastructure within the Azure environment. I have ingested log data from diverse sources into a centralized Log Analytics workspace. This resource was harnessed by Microsoft Sentinel to generate attack maps, trigger real-time alerts, and effectively manage security incidents. The methodology employed in this endeavor consisted of two distinct phases. Initially, I conducted a comprehensive 24-hour security metric assessment within the less-than-ideal security environment. Subsequently, I implemented a series of robust security controls to fortify the environment. After another 24-hour period, we observed and analyzed the following pivotal security metrics:
+> **Project context:** Historical Azure security lab (2023). The deliberately exposed baseline environment was used for observation; it is not a recommended production configuration.
 
-- SecurityEvent (Windows Event Logs)
-- Syslog (Linux Event Logs)
-- SecurityAlert (Log Analytics Alerts Triggered)
-- SecurityIncident (Incidents created by Sentinel)
-- AzureNetworkAnalytics_CL (Malicious Flows allowed into our honeynet)
+## Project overview
 
-## Architecture Before Hardening / Security Controls
-![Architecture Diagram](https://imgur.com/ETNP0n5.png)
+This lab explored how Microsoft Azure and Microsoft Sentinel can centralize logs, visualize security activity, and support incident monitoring. I compared two separate 24-hour observation periods: an initially exposed honeynet and an environment with additional network and resource security controls.
 
-## Architecture After Hardening / Security Controls
-![Architecture Diagram](https://imgur.com/tWN49Z3.png)
+**What this project demonstrates**
+- Provisioning and documenting Azure infrastructure and security boundaries
+- Centralizing Windows and Linux telemetry in a Log Analytics workspace
+- Using Microsoft Sentinel for security alerts, incidents, and attack visualizations
+- Comparing observed security metrics before and after hardening
 
-The architecture of the mini honeynet in Azure consists of the following components:
+## Lab architecture
 
-- Virtual Network (VNet)
-- Network Security Group (NSG)
-- Virtual Machines (2 window machines, 1 Linux machine)
-- Log Analytics Workspace
-- Azure Key Vault
-- Azure Storage Account
-- Microsoft Sentinel
+The documented environment includes:
 
-In the initial "BEFORE" phase, it's essential to highlight that all resources were initially exposed to the public internet. Specifically, the Virtual Machines had unrestricted Network Security Groups and open built-in firewalls, while other resources featured publicly accessible endpoints, obviating the requirement for Private Endpoints.
+| Component | Purpose in this lab |
+| --- | --- |
+| Azure Virtual Network (VNet) | Network connecting lab resources |
+| Network Security Groups (NSGs) | Control network access to virtual machines |
+| Two Windows VMs and one Linux VM | Hosts generating Windows and Linux activity |
+| Log Analytics workspace | Central location for collected log data |
+| Microsoft Sentinel | Security monitoring, alerts, incidents, and visualizations |
+| Azure Key Vault and Storage Account | Additional Azure resources included in the architecture |
 
-In the "AFTER" phase, a substantial enhancement in security posture was achieved. Network Security Groups underwent a comprehensive refinement, allowing traffic solely from a designated administrative workstation. Simultaneously, all other resources were fortified with robust built-in firewalls, and the implementation of Private Endpoints further reinforced their security, considerably diminishing exposure to external threats.
+### Before security hardening
 
-## Attack Maps Before Hardening / Security Controls
-![NSG Allowed Inbound Malicious Flows](https://imgur.com/Sm7cwWE.png)<br>
-![Linux Syslog Auth Failures](https://imgur.com/8aanTeT.png)<br>
-![Windows RDP/SMB Auth Failures](https://imgur.com/HWKDfbe.png)<br>
+![Azure architecture before security controls](https://imgur.com/ETNP0n5.png)
 
-## Metrics Before Hardening / Security Controls
+The original lab notes describe broadly accessible public endpoints, permissive NSGs, and disabled built-in VM firewalls during the baseline observation period.
 
-The following table shows the metrics we measured in our insecure environment for 24 hours:
+### After security hardening
 
-- Start Time: 2023-09-26T22:05:53.4115418Z
-- Stop Time:  2023-09-27T22:05:53.4115418Z
+![Azure architecture after security controls](https://imgur.com/tWN49Z3.png)
 
-| Metric                   | Count
-| ------------------------ | -----
-| SecurityEvent            | 44774
-| Syslog                   | 2689
-| SecurityAlert            | 4
-| SecurityIncident         | 160
-| AzureNetworkAnalytics_CL | 3799
+The documented changes restricted NSG access to a designated administrative workstation, enabled built-in protections, and used private endpoints for other resources.
 
-## Attack Maps Before Hardening / Security Controls
+## Monitoring and validation approach
 
-```All map queries actually returned no results due to no instances of malicious activity for the 24-hour period after hardening.```
+1. **Collect baseline telemetry:** Observe the initially exposed lab for 24 hours.
+2. **Analyze activity:** Review Windows event logs, Linux syslog, Sentinel alerts/incidents, and network analytics.
+3. **Apply security controls:** Restrict network exposure and protect resource endpoints as shown in the architecture.
+4. **Collect follow-up telemetry:** Measure the same listed log categories over another 24-hour period.
+5. **Compare observations:** Examine the recorded values and attack maps.
 
-## Metrics After Hardening / Security Controls
+### Attack maps from the baseline observation
 
-The following table shows the metrics we measured in our environment for another 24 hours, but after we applied security controls:
+![NSG allowed inbound malicious flows](https://imgur.com/Sm7cwWE.png)
 
-- Start Time 2023-10-01T11:53:51.230373Z
-- Stop Time	2023-10-02T11:53:51.230373Z
+![Linux Syslog authentication failures](https://imgur.com/8aanTeT.png)
 
-| Metric                   | Count
-| ------------------------ | -----
-| SecurityEvent            | 8904
-| Syslog                   | 1
-| SecurityAlert            | 0
-| SecurityIncident         | 0
-| AzureNetworkAnalytics_CL | 0
+![Windows RDP and SMB authentication failures](https://imgur.com/HWKDfbe.png)
 
-## Conclusion
+### After-hardening map observation
 
-In this project, we set up a small honeynet in Microsoft Azure and integrated log sources into a Log Analytics workspace. We used Microsoft Sentinel to trigger alerts and create incident reports from these logs. We first measured metrics in the insecure environment and then implemented security controls. Afterward, we measured metrics again. Notably, the security controls significantly reduced both security events and incidents, demonstrating their effectiveness.
+The original lab notes state that the map queries returned no results during the follow-up period. That is a statement about the recorded queries, **not proof that all malicious activity was absent**.
 
-It's worth mentioning that if regular users heavily utilized the network resources, we might have seen more security events and alerts in the 24 hours following the security control implementation.
+## Recorded security metrics
+
+The original measurements are preserved below. The observation windows occurred on different dates, so these numbers are a comparison of recorded activity rather than a controlled experiment.
+
+| Metric | Before hardening | After hardening |
+| --- | ---: | ---: |
+| SecurityEvent (Windows event logs) | 44,774 | 8,904 |
+| Syslog (Linux event logs) | 2,689 | 1 |
+| SecurityAlert (alerts triggered) | 4 | 0 |
+| SecurityIncident (Sentinel incidents) | 160 | 0 |
+| AzureNetworkAnalytics_CL (recorded network flows) | 3,799 | 0 |
+
+**Before-hardening window (UTC):**
+- Start: `2023-09-26T22:05:53.4115418Z`
+- End: `2023-09-27T22:05:53.4115418Z`
+
+**After-hardening window (UTC):**
+- Start: `2023-10-01T11:53:51.230373Z`
+- End: `2023-10-02T11:53:51.230373Z`
+
+### Interpretation and limitations
+
+The follow-up period recorded fewer security events, alerts, incidents, and network flows. This is consistent with reduced exposure after hardening, but the counts alone do not establish causation: the observation windows were on different dates, and user activity, traffic mix, or collection conditions could also affect the totals.
+
+The README does not include every deployment command, rule configuration, query, or independent validation artifact required to reproduce the lab exactly. Its diagrams, screenshots, and recorded metrics document the work described.
+
+## Lessons demonstrated
+
+- **Security boundaries:** NSGs, host firewalls, and private endpoints can change how lab resources are exposed.
+- **Observability:** Centralized telemetry helps compare events across Windows, Linux, and network sources.
+- **Evidence-based reporting:** Record monitoring windows and limitations alongside security metrics.
+
+**Safety note:** Do not reproduce the intentionally exposed baseline on production or third-party infrastructure. Use an isolated, authorized test environment and remove cloud resources when the lab is complete.
