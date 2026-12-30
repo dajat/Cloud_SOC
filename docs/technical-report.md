@@ -78,18 +78,24 @@ The original measurements are preserved below. The observation windows occurred 
 | AzureNetworkAnalytics_CL (recorded network flows) | 3,799 | 0 |
 
 **Before-hardening window (UTC):**
-- Start: `2023-09-26T22:05:53.4115418Z`
-- End: `2023-09-27T22:05:53.4115418Z`
+- Start: 2023-09-26T22:05:53.4115418Z
+- End: 2023-09-27T22:05:53.4115418Z
 
 **After-hardening window (UTC):**
-- Start: `2023-10-01T11:53:51.230373Z`
-- End: `2023-10-02T11:53:51.230373Z`
+- Start: 2023-10-01T11:53:51.230373Z
+- End: 2023-10-02T11:53:51.230373Z
 
 ### Interpretation and limitations
 
 The follow-up period recorded fewer security events, alerts, incidents, and network flows. This is consistent with reduced exposure after hardening, but the counts alone do not establish causation: the observation windows were on different dates, and user activity, traffic mix, or collection conditions could also affect the totals.
 
 The README does not include every deployment command, rule configuration, query, or independent validation artifact required to reproduce the lab exactly. Its diagrams, screenshots, and recorded metrics document the work described.
+
+## Reproducibility assets added
+
+The repository now includes a KQL query pack in queries/ and a deployment and validation checklist in reproducibility-runbook.md. Query 00 preserves the exact historical UTC windows so the table row counts can be rechecked if the workspace still retains those records.
+
+The runbook does not invent missing configuration. Exact original NSG rules, address ranges, Data Collection Rule definitions, Sentinel analytic-rule exports, and infrastructure-as-code were not present in the source repository and remain required for a full rebuild.
 
 ## Lessons demonstrated
 
