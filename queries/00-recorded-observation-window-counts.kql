@@ -1,0 +1,69 @@
+// Re-run the original 24-hour windows if the workspace still retains this data.
+// These are row counts from the named tables, not proof of causation.
+let BeforeStart = datetime(2023-09-26T22:05:53.4115418Z);
+let BeforeEnd   = datetime(2023-09-27T22:05:53.4115418Z);
+let AfterStart  = datetime(2023-10-01T11:53:51.230373Z);
+let AfterEnd    = datetime(2023-10-02T11:53:51.230373Z);
+union
+(
+    SecurityEvent
+    | where TimeGenerated between (BeforeStart .. BeforeEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "SecurityEvent", Period = "Before"
+),
+(
+    SecurityEvent
+    | where TimeGenerated between (AfterStart .. AfterEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "SecurityEvent", Period = "After"
+),
+(
+    Syslog
+    | where TimeGenerated between (BeforeStart .. BeforeEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "Syslog", Period = "Before"
+),
+(
+    Syslog
+    | where TimeGenerated between (AfterStart .. AfterEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "Syslog", Period = "After"
+),
+(
+    SecurityAlert
+    | where TimeGenerated between (BeforeStart .. BeforeEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "SecurityAlert", Period = "Before"
+),
+(
+    SecurityAlert
+    | where TimeGenerated between (AfterStart .. AfterEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "SecurityAlert", Period = "After"
+),
+(
+    SecurityIncident
+    | where TimeGenerated between (BeforeStart .. BeforeEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "SecurityIncident", Period = "Before"
+),
+(
+    SecurityIncident
+    | where TimeGenerated between (AfterStart .. AfterEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "SecurityIncident", Period = "After"
+),
+(
+    AzureNetworkAnalytics_CL
+    | where TimeGenerated between (BeforeStart .. BeforeEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "AzureNetworkAnalytics_CL", Period = "Before"
+),
+(
+    AzureNetworkAnalytics_CL
+    | where TimeGenerated between (AfterStart .. AfterEnd)
+    | summarize RecordCount = count()
+    | extend TableName = "AzureNetworkAnalytics_CL", Period = "After"
+)
+| project Period, TableName, RecordCount
+| order by Period asc, TableName asc
