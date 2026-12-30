@@ -1,0 +1,7 @@
+// Search common SSH/PAM authentication failure messages in Syslog.
+let lookback = 24h;
+Syslog
+| where TimeGenerated >= ago(lookback)
+| where SyslogMessage has_any ("Failed password", "authentication failure", "Invalid user")
+| summarize FailedAuthenticationEvents = count() by Computer, SeverityLevel, bin(TimeGenerated, 1h)
+| order by TimeGenerated desc
