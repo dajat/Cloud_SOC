@@ -27,14 +27,18 @@ I first collected 24 hours of baseline telemetry, reviewed Windows/Linux events,
 
 The second period recorded less activity across the listed categories. **Because the windows occurred on different dates, this comparison does not prove that the controls alone caused the changes.** The original report also records Linux syslog counts and the exact UTC measurement windows.
 
+## Reproducibility resources
+
+The repository now includes a KQL query pack for Windows failed logons, Linux authentication failures, Sentinel alerts/incidents, network analytics volume, and the exact historical observation windows where data is still retained.
+
+The [reproducibility runbook](docs/reproducibility-runbook.md) documents the resource setup, telemetry collection, Sentinel configuration, safe hardening sequence, evidence to retain, and cleanup. The runbook also identifies missing original artifacts: full infrastructure-as-code, exact NSG rule exports, DCR definitions, and Sentinel analytic-rule exports.
+
+- [KQL query pack](queries/README.md)
+- [Reproducibility runbook](docs/reproducibility-runbook.md)
+- [Full technical report](docs/technical-report.md)
+
 ## Why it matters
 
 The project demonstrates how to centralize security data, review cloud exposure, validate changes against observed metrics, and communicate the limits of available evidence.
-
-**What I'd improve next:** Reproduce the environment with Terraform, automate validation, and add repeatable security monitoring checks. These are future improvements, not completed work.
-
-## Detailed documentation
-
-**[View architecture diagrams, attack maps, complete metrics, observation dates, and lessons learned](docs/technical-report.md).**
 
 *This was an authorized learning lab—not a production security incident or evidence of measured business savings. Do not expose live systems to recreate the baseline.*
