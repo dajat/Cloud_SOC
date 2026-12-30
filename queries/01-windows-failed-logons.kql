@@ -1,0 +1,7 @@
+// Windows Security Event ID 4625: failed logon attempts.
+let lookback = 24h;
+SecurityEvent
+| where TimeGenerated >= ago(lookback)
+| where EventID == 4625
+| summarize FailedLogons = count() by Account, Computer
+| order by FailedLogons desc
