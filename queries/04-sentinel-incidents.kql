@@ -1,0 +1,5 @@
+let lookback = 7d;
+SecurityIncident
+| where TimeGenerated >= ago(lookback)
+| summarize IncidentRecords = count() by Severity, Status
+| order by IncidentRecords desc
