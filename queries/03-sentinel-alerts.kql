@@ -1,0 +1,5 @@
+let lookback = 7d;
+SecurityAlert
+| where TimeGenerated >= ago(lookback)
+| project TimeGenerated, AlertName, AlertSeverity, ProviderName, CompromisedEntity
+| order by TimeGenerated desc

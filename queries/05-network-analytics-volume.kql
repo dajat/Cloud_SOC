@@ -1,0 +1,6 @@
+// Requires Azure Network Analytics / Traffic Analytics data to be connected.
+let lookback = 24h;
+AzureNetworkAnalytics_CL
+| where TimeGenerated >= ago(lookback)
+| summarize FlowRecords = count() by bin(TimeGenerated, 1h)
+| order by TimeGenerated asc
